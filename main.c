@@ -44,6 +44,7 @@ int main (void) {
 
   while (!WindowShouldClose()) {
     rlTPCameraUpdate(&camera);
+    float camAngleDeg = camera.ViewAngles.x * RAD2DEG;
 
     if (flag_invert == true) {
       a = (Color){ 125, 249, 255, 255 };
@@ -115,8 +116,8 @@ int main (void) {
     BeginScissorMode((screen_w - game_w) / 2, (screen_h - game_h) / 2, game_w, game_h);
     rlTPCameraBeginMode3D(&camera);
     DrawGrid(100, 1.0f);
-    DrawModelEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, 180.0f, (Vector3){1.0f, 1.0f, 1.0f}, b);
-    DrawModelWiresEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, 180.0f, (Vector3){1.01f, 1.01f, 1.01f}, a);
+    DrawModelEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, camAngleDeg + 180.0f, (Vector3){1.0f, 1.0f, 1.0f}, b);
+    DrawModelWiresEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, camAngleDeg + 180.0f, (Vector3){1.01f, 1.01f, 1.01f}, a);
     rlTPCameraEndMode3D();
     EndScissorMode();
     EndDrawing();
