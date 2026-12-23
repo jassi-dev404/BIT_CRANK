@@ -22,6 +22,11 @@ int main (void) {
   int game_w = 720;
   int game_h = 540;
   int i = 0;
+  int magnify = 0;
+  Vector3 wall_1Pos = { 50.0f, 0.0f, 0.0f };
+  Vector3 wall_2Pos = { -50.0f, 0.0f, 0.0f };
+  Vector3 wall_3Pos = { 0.0f, 0.0f, 50.0f };
+  Vector3 wall_4Pos = { 0.0f, 0.0f, -50.0f };
   bool jumping = false;
   bool flag_invert = false;
   Color a = { 11, 25, 87, 255 };
@@ -82,6 +87,27 @@ int main (void) {
       }
     }
 
+    magnify = magnify + GetMouseWheelMove();
+    if (magnify < 5) {
+      magnify = 5;
+    }
+    if (magnify > 10) {
+      magnify = 10;
+    }
+    camera.CameraPullbackDistance = magnify;
+
+    if (camera.CameraPosition.x > wall_1Pos.x) {
+      camera.CameraPosition.x = wall_1Pos.x - 2;
+    }
+    if (camera.CameraPosition.x < wall_2Pos.x) {
+      camera.CameraPosition.x = wall_2Pos.x + 2;
+    }
+    if (camera.CameraPosition.z > wall_3Pos.z) {
+      camera.CameraPosition.z = wall_3Pos.z - 2;
+    }
+    if (camera.CameraPosition.z < wall_4Pos.z) {
+      camera.CameraPosition.z = wall_4Pos.z + 2;
+    }
 
     BeginDrawing();
     ClearBackground(BLACK);
