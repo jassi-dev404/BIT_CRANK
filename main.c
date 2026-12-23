@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "rlTPCamera.h"
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -20,14 +21,25 @@ int main (void) {
   int screen_h = 540;
   int game_w = 720;
   int game_h = 540;
+  int i = 0;
+  bool jumping = false;
   bool flag_invert = false;
   Color a = { 11, 25, 87, 255 };
   Color b = { 125, 249, 255, 255 };
-  InitWindow(screen_w, screen_h, "CRANK_11");
+  InitWindow(screen_w, screen_h, "BIT_CRANK");
   silly = LoadFontEx("assets/augiepixel.ttf", 96, 0, 0);
+  Model model = LoadModel("assets/model.obj");
+
+  rlTPCamera camera = { 0 };
+  rlTPCameraInit(&camera, 45.0f, (Vector3){ 0.0f, 0.0f, 0.0f });
+  camera.ViewAngles.y = -45.0f * DEG2RAD;
+  camera.MoveSpeed = (Vector3){ 10.0f, 10.0f, 10.0f };
+
   SetTargetFPS(60);
 
   while (!WindowShouldClose()) {
+    rlTPCameraUpdate(&camera);
+
     if (flag_invert == true) {
       a = (Color){ 125, 249, 255, 255 };
       b = (Color){ 11, 25, 87, 255 };
@@ -36,9 +48,10 @@ int main (void) {
       a = (Color){ 11, 25, 87, 255 };
       b = (Color){ 125, 249, 255, 255 };
     }
-    if (IsKeyDown(KEY_SPACE)) {
+
+    if (IsKeyDown(KEY_I)) {
       if (timer(0.05)) {
-        if (IsKeyDown(KEY_SPACE)) {
+        if (IsKeyDown(KEY_I)) {
           if (flag_invert == false) {
             flag_invert = true;
           }
@@ -48,10 +61,42 @@ int main (void) {
         }
       }
     }
+
+    if (IsKeyDown(KEY_SPACE) && !jumping) {
+      jumping = true;
+      i = 0;
+      timer(-1.0f);
+    }
+
+    if (jumping && timer(0.01f)) {
+      if (i < 18) {
+        camera.CameraPosition.y += 3.0f / 18.0f;
+      } else {
+        camera.CameraPosition.y -= 3.0f / 18.0f;
+      }
+
+      i++;
+      if (i == 36) {
+        camera.CameraPosition.y = 0.0f;
+        jumping = false;
+      }
+    }
+
+
     BeginDrawing();
-    ClearBackground(b);
+    ClearBackground(BLACK);
+    DrawRectangle((screen_w - game_w) / 2, (screen_h - game_h) / 2, game_w, game_h, a);
+    BeginScissorMode((screen_w - game_w) / 2, (screen_h - game_h) / 2, game_w, game_h);
+    rlTPCameraBeginMode3D(&camera);
+    DrawGrid(100, 1.0f);
+    DrawModelEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, 180.0f, (Vector3){1.0f, 1.0f, 1.0f}, b);
+    DrawModelWiresEx(model, (Vector3){camera.CameraPosition.x, camera.CameraPosition.y, camera.CameraPosition.z}, (Vector3){0.0f, 1.0f, 0.0f}, 180.0f, (Vector3){1.01f, 1.01f, 1.01f}, a);
+    rlTPCameraEndMode3D();
+    EndScissorMode();
     EndDrawing();
   }
+
+  UnloadModel(model);
   UnloadFont(silly);
   CloseWindow();
 }
