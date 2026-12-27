@@ -75,7 +75,7 @@ void initMini(void) {
   mt = LoadRenderTexture(100, 100);
 }
 
-void renderMini(rlTPCamera *c, Model m, float ang, int ws, Vector3 *sq, int n, Color bg, Color fg, Color cc) {
+void renderMini(rlTPCamera *c, Model m, float ang, int ws, Vector3 *sq, int n, Vector3 en, Color bg, Color fg, Color cc, Color ec) {
   if (!gotF) { float mby = -GetModelBoundingBox(m).min.y; foot = mby > 0 ? mby : 0; gotF = true; }
   Vector3 p = c->CameraPosition;
   mc.position = (Vector3){p.x, p.y + 40.0f, p.z + 0.1f};
@@ -89,6 +89,10 @@ void renderMini(rlTPCamera *c, Model m, float ang, int ws, Vector3 *sq, int n, C
       DrawCube(cp, 10.0f, 6.0f, 10.0f, cc);
       DrawCubeWires(cp, 10.06f, 6.06f, 10.06f, bg);
     }
+  }
+  if (en.x >= p.x - 20 && en.x <= p.x + 20 && en.z >= p.z - 20 && en.z <= p.z + 20) {
+    DrawCube(en, 5.0f, 2.0f, 5.0f, ec);
+    DrawCubeWires(en, 5.05f, 2.05f, 5.05f, bg);
   }
   DrawModelEx(m, p, (Vector3){0, 1, 0}, ang, (Vector3){1, 1, 1}, fg);
   EndMode3D(); EndTextureMode();
